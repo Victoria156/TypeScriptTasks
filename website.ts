@@ -1,3 +1,5 @@
+import { faker } from '@faker-js/faker';
+
 interface Page {
     pageTitle: string;
     accessRole: UserRole;
@@ -29,6 +31,21 @@ class Authorization {
 
     private _currentUser: User | null = null;
 
+    constructor() {
+        this.generateFakeUsers(10);
+    }
+
+    private generateFakeUsers(count: number): void {
+        for (let i = 0; i < count; i++) {
+            const username = faker.internet.username();
+            const password = faker.internet.password();
+            const role: UserRole = faker.helpers.arrayElement(['admin', 'manager', 'buyer']);
+            this.users.push(new User(username, password, role));
+        }
+
+        console.log(`Added ${count} random users`);
+    }
+
     public get currentUser(): User | null {
         return this._currentUser;
     }
@@ -56,6 +73,13 @@ class Authorization {
             console.log('User registered successfully');
         }
     }
+
+    public showAllUsers(): void {
+    console.log("All registered users:");
+    this.users.forEach(function(user) {
+        console.log(`User: ${user.username}, Role: ${user.role}, Password: ${user.password}`);
+    });
+}
 }
 
 class Website {
@@ -95,11 +119,6 @@ class Website {
     } 
 }
 
-
-// const EditPage: Page = { pageTitle: 'Edit', accessRole: 'manager' };
-// pages.push(EditPage);
-
-
 const mySite = new Website('My Website');
 
 mySite.addPage('Edit', 'manager'); 
@@ -126,3 +145,5 @@ mySite.navigate('Orders');
 mySite.navigate('Settings');
 
 mySite.navigate('News');
+
+mySite.auth.showAllUsers();
