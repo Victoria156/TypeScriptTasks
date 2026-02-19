@@ -20,27 +20,39 @@ class User {
 }
 
 class Authorization {
-    public currentUser: User | null = null;
+
+    private users: User[] = [
+    new User('anna22', 'admin123', 'admin'),
+    new User('mark890', 'manager123', 'manager'),
+    new User('bob456', 'buyer123', 'buyer')
+    ];
+
+    private _currentUser: User | null = null;
+
+    public get currentUser(): User | null {
+        return this._currentUser;
+    }
+
     login(username: string, password: string): void {
-        const foundUser = users.find(function(user) {
+        const foundUser = this.users.find(function(user) {
             return user.username === username;
         });
         if (foundUser && foundUser.password === password) {
-            this.currentUser = foundUser;
+            this._currentUser = foundUser;
             console.log(`You logged in as ${username}`);
         } else {
             console.log(`Failed to log in user: ${username}`);
         }
     }
     register(username: string, password: string, role: UserRole): void {
-        const registeredUser = users.find(function(user) {
+        const registeredUser = this.users.find(function(user) {
             return user.username === username;
         });
         if (registeredUser) {
             console.log('User with this username already exists');
         } else {
             const newUser = new User(username, password, role);
-            users.push(newUser);
+            this.users.push(newUser);
             console.log('User registered successfully');
         }
     }
@@ -49,13 +61,26 @@ class Authorization {
 class Website {
     public name: string;
     public auth: Authorization = new Authorization();
+
+    private pages: Page[] = [
+    { pageTitle: 'Archive', accessRole: 'admin' },
+    { pageTitle: 'Orders', accessRole: 'manager' },
+    { pageTitle: 'Products', accessRole: 'buyer' },
+    { pageTitle: 'Settings', accessRole: 'admin' }
+    ];
+
+    public addPage(title: string, role: UserRole): void {
+        const newPage: Page = { pageTitle: title, accessRole: role };
+        this.pages.push(newPage);
+        console.log(`Page ${title} added successfully`);
+    }
+
     constructor(name: string) {
         this.name = name;
-        this.auth = new Authorization();
     }
     
     navigate(pageTitle: string): void {
-        const foundPage = pages.find(function(page) {
+        const foundPage = this.pages.find(function(page) {
             return page.pageTitle === pageTitle;
         });
         if (foundPage && this.auth.currentUser && rolePriority[this.auth.currentUser.role] >= rolePriority[foundPage.accessRole]) {
@@ -71,23 +96,13 @@ class Website {
 }
 
 
-let users: User[] = [
-    new User('anna22', 'admin123', 'admin'),
-    new User('mark890', 'manager123', 'manager'),
-    new User('bob456', 'buyer123', 'buyer')
-];
+// const EditPage: Page = { pageTitle: 'Edit', accessRole: 'manager' };
+// pages.push(EditPage);
 
-const pages: Page[] = [
-    { pageTitle: 'Archive', accessRole: 'admin' },
-    { pageTitle: 'Orders', accessRole: 'manager' },
-    { pageTitle: 'Products', accessRole: 'buyer' },
-    { pageTitle: 'Settings', accessRole: 'admin' }
-];
-
-const EditPage: Page = { pageTitle: 'Edit', accessRole: 'manager' };
-pages.push(EditPage);
 
 const mySite = new Website('My Website');
+
+mySite.addPage('Edit', 'manager'); 
 
 mySite.navigate('Orders');
 
